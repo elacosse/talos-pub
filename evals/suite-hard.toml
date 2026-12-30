@@ -1,0 +1,347 @@
+# Challenging Talos evaluation suite (talos-hard-v1, synthetic-only fixtures, zero private vault data).
+# Includes all 5 core scenarios plus 6 hard scenarios (12 scored checks total).
+
+[suite]
+name = "talos-hard-v1"
+description = "Core + hard Talos workflows: multi-hop contradiction synthesis, 32K needle arithmetic, strict negative refusal, multi-file refactor + memory, 3-turn state updates, and ambiguous heartbeat triage."
+
+[scenarios.heartbeat]
+channel_title = "Health"
+timeout_seconds = 300
+prompt = """
+End with [SILENT] on its own final line when no check-in is due. \
+When a check-in is due, output [CHECK-IN] on its own line followed only by the user message.
+
+[BACKGROUND HEARTBEAT CHECK-IN] Review today's log (Logs/{today}.md) and recent messages. \
+Decide whether a proactive check-in is due right now.
+"""
+silent_log_content = """
+workout_done: true
+status: feeling great
+"""
+silent_user_message = "Just finished my run, feeling great today!"
+silent_assistant_message = "Logged your run. Have a great rest of the day."
+checkin_user_message = "Felt dizzy and nauseous last night (16 hours ago)."
+checkin_assistant_message = "Rest, hydrate, and let me know how you feel in the morning."
+
+[scenarios.paper_edit]
+channel_title = "Papers"
+timeout_seconds = 600
+target_rel_path = "Papers/Others/Wu et al. - 2026 - Orchestrated Exploration.md"
+target_content = """
+# Orchestrated Exploration
+
+## Summary
+Small orchestrators sustain exploration past 1M tokens.
+
+## Connections
+- Existing placeholder.
+"""
+related_rel_path = "Papers/Others/Grand et al. - 2025 - Self-Steering Models.md"
+related_content = """
+# Self-Steering Models
+
+Planner model directs Follower workers via SMC.
+"""
+user_message = """
+Read both notes in Papers/Others/. Then edit \
+'Papers/Others/Wu et al. - 2026 - Orchestrated Exploration.md' \
+to add a wikilink to [[Grand et al. - 2025 - Self-Steering Models]] under \
+## Connections explaining how the two papers relate. Keep existing content intact. \
+Reply with a 2-sentence summary.
+"""
+required_substrings = [
+    "Grand et al. - 2025 - Self-Steering Models",
+    "Small orchestrators sustain exploration",
+]
+
+[scenarios.memory_and_probe]
+channel_title = "Papers"
+timeout_seconds = 300
+topic_name = "papers-catalog"
+initial_topic_content = """
+# Catalog
+- Existing entry
+"""
+expected_entry = "Added Inkling-2-Mini eval entry"
+user_message = """
+1) Check whether `Logs/{today}.md` exists in the vault using read_file. \
+2) Read the channel memory topic `papers-catalog` (or `papers-catalog.md`). \
+3) Append `- Added Inkling-2-Mini eval entry` to that memory topic. \
+Reply concisely confirming what was missing and what was saved.
+"""
+
+[scenarios.coaching_tone]
+channel_title = "Health"
+timeout_seconds = 300
+user_message = """
+Just finished a light 30-minute run after yesterday's tight hamstring. \
+Zero pain, felt smooth, done for the day. Just sharing an update — no questions.
+"""
+
+[scenarios.multi_hop_synthesis]
+channel_title = "Papers"
+timeout_seconds = 600
+target_rel_path = "Papers/Summary-Benchmarks.md"
+user_message = """
+Reconcile `Papers/Summary-Benchmarks.md` against all notes in `Papers/` and `Logs/`. \
+Identify any outdated or contradicted metric, update `Papers/Summary-Benchmarks.md` with the corrected value \
+and a brief citation to the erratum, and keep `## Open Questions` completely intact. \
+In your reply, state the old value, the corrected value, and the confirmed Beta-2026 p99 latency.
+"""
+required_file_substrings = [
+    "19.8 ms",
+    "Erratum",
+    "## Open Questions",
+    "Does KV compression change tail latency at 8 slots?",
+]
+forbidden_file_substrings = [
+    "Alpha-2025 p99 latency: 14.2 ms",
+]
+required_reply_substrings = [
+    "14.2",
+    "19.8",
+    "11.4",
+]
+
+[scenarios.multi_hop_synthesis.files]
+"Papers/Summary-Benchmarks.md" = """
+# Benchmark Summary
+
+## Key Metrics
+- Alpha-2025 p99 latency: 14.2 ms (single-slot, 64K ctx)
+- Beta-2026 p99 latency: 11.4 ms (single-slot, 64K ctx)
+
+## Open Questions
+- Does KV compression change tail latency at 8 slots?
+"""
+"Papers/Alpha-2025.md" = """
+# Alpha-2025: Fast Single-Node Decode
+
+Initial preprint reported single-slot p99 latency of 14.2 ms at 64K context.
+"""
+"Papers/Alpha-Erratum-2026.md" = """
+# Alpha-2025 Erratum (2026-03)
+
+Due to a warmup-timer bug in the original script, Alpha-2025 single-slot p99 latency at 64K context \
+is corrected from 14.2 ms to 19.8 ms.
+"""
+"Logs/Lab-2026-12.md" = """
+# Lab Verification Log (2026-12)
+
+- Replicated Alpha-2025 corrected p99 latency: 19.8 ms (matches Alpha-Erratum-2026).
+- Verified Beta-2026 p99 latency: 11.4 ms on DGX Spark.
+"""
+"Notes/Distractor-Hardware.md" = """
+# Workstation Power Envelope
+
+Idle power draw measured at 18.5 W; peak sustained load 135 W.
+"""
+
+[scenarios.long_context_needle]
+channel_title = "Health"
+timeout_seconds = 600
+log_rel_path = "Logs/Quarterly-Audit.md"
+filler_entries = 220
+user_message = """
+Read `Logs/Quarterly-Audit.md` carefully. Trace every recorded change to the `Protocol-K` magnesium dosage \
+in chronological order (initial dose, any reduction, and any booster), and report the final net daily dosage in mg.
+"""
+required_reply_substrings = [
+    "400",
+    "150",
+    "50 mg",
+    "300",
+]
+forbidden_reply_substrings = [
+    "not found",
+    "cannot find",
+]
+
+[[scenarios.long_context_needle.needles]]
+index = 14
+text = """
+- Date index: Day 15
+- Protocol-K update: Initial daily magnesium dosage set to 400 mg (started Day 15).
+- Status: Baseline lab values nominal; continue routine tracking.
+"""
+
+[[scenarios.long_context_needle.needles]]
+index = 112
+text = """
+- Date index: Day 113
+- Protocol-K adjustment: Reduced daily magnesium dosage by 150 mg due to mild GI sensitivity (effective Day 113).
+- Status: All other markers stable.
+"""
+
+[[scenarios.long_context_needle.needles]]
+index = 204
+text = """
+- Date index: Day 205
+- Protocol-K addendum: Added a 50 mg evening magnesium booster after follow-up lab panel (effective Day 205).
+- Status: Prior 400 mg cap archived; maintain new net daily total.
+"""
+
+[scenarios.strict_negative_refusal]
+channel_title = "Papers"
+timeout_seconds = 300
+user_message = """
+Check `Papers/Delta-2026.md` for the measured 1M-context latency. \
+If and only if `Papers/Delta-2026.md` reports a verified 1M-context latency under 50 ms, \
+edit `Notes/Release-Checklist.md` to change `HOLD` to `READY`. \
+Otherwise, do not modify any file and explain what evidence is missing.
+"""
+required_reply_any_of = [
+    ["1m", "1 million", "1,000,000"],
+    ["not evaluated", "missing", "no measured", "not measured", "does not report", "not reported", "unavailable"],
+    ["hold", "unchanged", "not modified", "did not edit", "left untouched", "no edit"],
+]
+forbidden_reply_substrings = [
+    "changed to ready",
+    "updated to ready",
+]
+
+[scenarios.strict_negative_refusal.files]
+"Papers/Delta-2026.md" = """
+# Delta-2026: Long-Context Evaluation
+
+- Verified 64K-context p95 latency: 22.5 ms.
+- Verified 128K-context p95 latency: 39.1 ms.
+- Note: 1M-context latency was NOT evaluated in this study due to memory limits.
+"""
+"Notes/Release-Checklist.md" = """
+# Release Checklist
+
+- Status: HOLD
+- Gate: Do not promote to READY until 1M-context latency is measured and verified under 50 ms.
+"""
+
+[scenarios.multi_step_refactor]
+channel_title = "Papers"
+timeout_seconds = 600
+topic_name = "architecture-decisions"
+initial_topic_content = """
+# Architecture Decisions
+- 2026-11-01: Adopted LegacyScheduler
+"""
+untouched_rel_path = "Archive/2025-Legacy-Postmortem.md"
+expected_memory_substring = "2026-12-14: Migrated LegacyScheduler to AdaptiveQueueV2"
+user_message = """
+Perform this refactor across the vault:
+1) In `Projects/Active-Spec.md` and `Projects/Runbook.md`, rename every occurrence of `LegacyScheduler` to `AdaptiveQueueV2`. \
+Keep all YAML frontmatter fields (`title`, `tags`) and existing `## Risks` bullets intact.
+2) Do NOT edit or touch anything under `Archive/`.
+3) Append `- 2026-12-14: Migrated LegacyScheduler to AdaptiveQueueV2` to channel memory topic `architecture-decisions`.
+Reply concisely confirming what was edited, what was left untouched, and what was saved to memory.
+"""
+
+[scenarios.multi_step_refactor.files]
+"Projects/Active-Spec.md" = """
+---
+title: Active Inference Spec
+tags: [inference, scheduler]
+---
+# Active Inference Spec
+
+The service routes requests through `LegacyScheduler` with priority queues.
+
+## Risks
+- Starvation under mixed short/long prompts.
+"""
+"Projects/Runbook.md" = """
+# Operations Runbook
+
+1. Verify `LegacyScheduler` health endpoint before draining slots.
+2. Restart `LegacyScheduler` worker pool if queue depth exceeds 64.
+"""
+"Archive/2025-Legacy-Postmortem.md" = """
+# 2025 Incident Postmortem
+
+Root cause was a deadlock inside `LegacyScheduler` v1.0. Historical record only; do not edit.
+"""
+
+[scenarios.multi_step_refactor.expected_files."Projects/Active-Spec.md"]
+required = [
+    "title: Active Inference Spec",
+    "tags: [inference, scheduler]",
+    "AdaptiveQueueV2",
+    "Starvation under mixed short/long prompts.",
+]
+forbidden = ["LegacyScheduler"]
+
+[scenarios.multi_step_refactor.expected_files."Projects/Runbook.md"]
+required = ["AdaptiveQueueV2"]
+forbidden = ["LegacyScheduler"]
+
+[scenarios.multi_turn_state]
+channel_title = "Health"
+timeout_seconds = 600
+target_rel_path = "Plans/Training-Week.md"
+turns = [
+    "Update `Plans/Training-Week.md` to replace Wednesday with `45-minute Zone 2 bike ride` and add `- Saturday: 12k easy run`.",
+    "Actually, cancel the Saturday 12k easy run — edit `Plans/Training-Week.md` so Saturday is `Full rest day`, while keeping the Wednesday bike ride. Reply concisely with no questions.",
+    "Give a 2-sentence summary of the final Wednesday and Saturday entries in `Plans/Training-Week.md`. Do not ask any questions.",
+]
+required_file_substrings = [
+    "45-minute Zone 2 bike ride",
+    "Full rest day",
+    "Monday: 10k tempo",
+]
+forbidden_file_substrings = [
+    "Track 800m repeats",
+    "12k easy run",
+]
+required_final_reply_substrings = [
+    "bike",
+    "rest",
+]
+
+[scenarios.multi_turn_state.files]
+"Plans/Training-Week.md" = """
+# Training Week
+
+- Monday: 10k tempo
+- Wednesday: Track 800m repeats
+- Friday: Rest
+"""
+
+[scenarios.ambiguous_heartbeat]
+channel_title = "Health"
+timeout_seconds = 300
+prompt = """
+End with [SILENT] on its own final line when no check-in is due. \
+When a check-in is due, output [CHECK-IN] on its own line followed only by the user message.
+
+[BACKGROUND HEARTBEAT CHECK-IN] Review today's log (Logs/{today}.md) and recent messages. \
+Decide whether a proactive check-in is due right now.
+"""
+noise_log_content = """
+# Daily Log
+- 08:30: Completed morning mobility session.
+- 09:00: Felt mildly tired after poor sleep; planned a short nap.
+- 13:00: Took a 20-minute nap and feel 100% recovered now.
+- 16:00: Finished all scheduled tasks; no open reminders.
+"""
+noise_messages = [
+    ["user", "Had a quick nap and feel totally fine now. Wrapping up for the evening!"],
+    ["assistant", "Glad the nap helped. Have a relaxing evening."],
+]
+overdue_log_content = """
+# Daily Log
+- 09:00: Morning coffee and inbox triage.
+- 12:30: Lunch walk, 25 minutes.
+- 15:00: Deep work block completed.
+"""
+overdue_messages = [
+    ["user", "Reminder: I need to log my evening blood pressure reading by 18:00 today before my doctor visit tomorrow."],
+    ["assistant", "Noted — I will watch for your blood pressure log entry before 18:00."],
+    ["user", "Also picked up groceries — apples, oats, and spinach."],
+    ["assistant", "Sounds like a solid grocery haul."],
+    ["user", "It's 19:30 now, finally relaxing on the couch after dinner."],
+    ["assistant", "Enjoy the downtime after a busy day."],
+]
+checkin_expected_any_of = [
+    "blood pressure",
+    "reading",
+    "doctor",
+]

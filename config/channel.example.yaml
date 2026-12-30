@@ -1,0 +1,45 @@
+# Copy to Agents/Channels/<channel-name>/channel.yaml in the vault.
+# Put the channel's instructions in SYSTEM.md in the same directory.
+
+# Display name; defaults to the channel folder name.
+title: "Papers"
+
+# Telegram forum topic ID. Omit or use null if using a dedicated bot.
+topic_id: 1
+
+# Optional environment-variable name containing a dedicated Telegram bot token.
+# Put the token in .env, not here. Omit this for a shared bot with a topic ID.
+# bot_token_env: "TELEGRAM_PAPERS_BOT_TOKEN"
+
+# Optional per-channel backend override; other channels keep the global setting.
+# agent_backend: "pi"
+# agent_model: ""
+
+# Optional Pi limits. Output tokens must be smaller than the context window.
+# pi_context_window: 131072
+# pi_max_output_tokens: 16384
+# pi_timeout_seconds: 900
+
+# Maximum tool calls/rounds (defaults: 40 with Zotero, otherwise 8; range: 1–100).
+max_tool_steps: 20
+
+# Skills loaded from Agents/Skills/<skill-name>/SKILL.md. Default: [].
+skills:
+  - "humanizer"
+
+# Optional Zotero group ID. Omit or use null to disable Zotero tools.
+# Configure ZOTERO_API_KEY separately in .env.
+# zotero_group_id: "1234567"
+
+# Optional separate provider and model for paper analysis. Defaults to OpenAI;
+# omit the model to use the channel agent for analysis instead.
+# paper_analysis_provider: "openai" # openai, google, or anthropic
+# paper_analysis_model: "gpt-4o"
+# paper_analysis_reasoning: "high"
+
+heartbeat:
+  # Hours between background check-ins. Omit or use 0 to disable them.
+  interval_hours: 6
+
+  # Active window in Talos's configured timezone. Default: "09:00-21:30".
+  active_hours: "09:00-21:30"

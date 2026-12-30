@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Health · Talos</title>
+  <link rel="stylesheet" href="/dashboard.css">
+  <script src="/dashboard.js" defer></script>
+</head>
+<body>
+  <header class="toolbar"><span class="brand"><span aria-hidden="true">✳</span> talos / health</span><span class="privacy">PERSONAL REPORT</span></header>
+  <main>
+    <div class="report-top"><span>HEALTH DATA</span><span id="freshness">Loading…</span></div>
+    <header class="report-header">
+      <div><h1>Health dashboard</h1></div>
+      <div class="edition"><span id="today"></span></div>
+    </header>
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+    <section aria-labelledby="overview-heading"><div class="section-heading"><h2 id="overview-heading">Today</h2><span>Compared with your last 30 days</span></div><div id="overview" class="overview"></div></section>
+    <section aria-labelledby="trends-heading">
+      <div class="trendsbar"><div><h2 id="trends-heading">Daily trends</h2><p id="trend-period"></p></div><div class="segments" role="group" aria-label="Trend range"><button type="button" data-days="7" aria-pressed="false">7 days</button><button type="button" data-days="30" aria-pressed="true">30 days</button><button type="button" data-days="90" aria-pressed="false">90 days</button></div></div>
+      <div id="charts" class="charts"></div>
+    </section>
+    <section class="training" aria-labelledby="workouts-heading"><div class="section-heading"><h2 id="workouts-heading">Recent workouts</h2><span id="workout-count"></span></div><div id="workouts"></div></section>
+    <footer>Recorded data only. Missing days stay missing. Latest phone data may not have arrived yet.</footer>
+  </main>
+</body>
+</html>
