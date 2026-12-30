@@ -1,0 +1,6 @@
+title: "General"
+# Set topic_id to your Telegram forum topic ID, or omit for a single-chat bot.
+# topic_id: 1
+max_tool_steps: 12
+skills:
+  - "note-formatting"

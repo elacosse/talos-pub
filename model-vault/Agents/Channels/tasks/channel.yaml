@@ -1,0 +1,9 @@
+title: "Tasks"
+# Set topic_id to your Telegram forum topic ID.
+# topic_id: 2
+max_tool_steps: 12
+skills:
+  - "note-formatting"
+heartbeat:
+  interval_hours: 0
+  active_hours: "09:00-21:00"
