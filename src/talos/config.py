@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import os
 import tomllib
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -15,7 +16,7 @@ import yaml
 
 from .google_mcp.registry import VALID_GOOGLE_MCP_SERVICES, GoogleMCPConfig, GoogleMCPServiceOverride
 
-_VALID_BACKENDS = ("openai", "pi")
+_VALID_BACKENDS = ("openai", "openai-compat", "pi")
 _VALID_REASONING_LEVELS = ("off", "none", "minimal", "low", "medium", "high", "xhigh", "max")
 DEFAULT_CONFIG_PATH = Path("config/config.toml")
 
@@ -70,6 +71,18 @@ class AgentConfig:
     model: str = "gpt-4o"
     base_url: str | None = None
     reasoning: str | None = None
+    api_key_env: str | None = None
+
+    def resolve_api_key(self) -> str | None:
+        """Resolve an API key from api_key_env, OPENAI_API_KEY, or 'local' for custom endpoints."""
+        if self.api_key_env:
+            value = os.environ.get(self.api_key_env, "").strip()
+            if not value:
+                raise ValueError(f"Environment variable {self.api_key_env!r} is not set")
+            return value
+        if self.base_url:
+            return os.environ.get("OPENAI_API_KEY", "").strip() or "local"
+        return None
 
 
 @dataclass(slots=True)
@@ -275,6 +288,9 @@ def load_config(config_path: Path | str = DEFAULT_CONFIG_PATH) -> Config:
     agent_backend = str(agent_raw.get("backend", "openai"))
     if agent_backend not in _VALID_BACKENDS:
         raise ValueError("agent.backend is invalid")
+    api_key_env_raw = agent_raw.get("api_key_env")
+    if api_key_env_raw is not None and (not isinstance(api_key_env_raw, str) or not api_key_env_raw.strip()):
+        raise ValueError("agent.api_key_env must be a non-empty string")
     trans_raw = raw.get("transcription", {})
     tg_raw = raw.get("telegram", {})
     granola_raw = raw.get("granola", {})
@@ -313,6 +329,7 @@ def load_config(config_path: Path | str = DEFAULT_CONFIG_PATH) -> Config:
             model=str(agent_raw.get("model", "gpt-4o")),
             base_url=str(agent_raw["base_url"]) if agent_raw.get("base_url") else None,
             reasoning=_parse_reasoning(agent_raw.get("reasoning"), "agent.reasoning"),
+            api_key_env=api_key_env_raw.strip() if api_key_env_raw is not None else None,
         ),
         transcription=TranscriptionConfig(
             backend=str(trans_raw.get("backend", "openai")),

@@ -98,6 +98,7 @@ def run_pi(
     base_url: str,
     model: str,
     system_prompt: str,
+    api_key: str = "local",
     timeout_seconds: int = 330,
     max_output_tokens: int = 8192,
     context_window: int = 131072,
@@ -127,7 +128,7 @@ def run_pi(
                         "talos-local": {
                             "baseUrl": base_url,
                             "api": "openai-completions",
-                            "apiKey": "local",
+                            "apiKey": api_key,
                             "compat": {
                                 "supportsDeveloperRole": False,
                                 "supportsReasoningEffort": reasoning is not None,

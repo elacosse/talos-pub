@@ -175,6 +175,9 @@ class AgentRunner:
     def _get_openai_client(self) -> Any:
         if self._openai_client is not None:
             return self._openai_client
+        api_key = self.agent_cfg.resolve_api_key()
+        if api_key is not None:
+            return OpenAI(base_url=self.agent_cfg.base_url, api_key=api_key)
         return OpenAI(base_url=self.agent_cfg.base_url)
 
     def run_turn(
@@ -207,7 +210,7 @@ class AgentRunner:
             self.store.add_attachments(message_id, current_attachments)
             sys_prompt = build_system_prompt(sandbox)
 
-            if self.agent_cfg.backend == "openai":
+            if self.agent_cfg.backend in ("openai", "openai-compat"):
                 try:
                     reply = self._run_openai(
                         sandbox,
@@ -290,7 +293,7 @@ class AgentRunner:
         def _execute() -> str | None:
             history = self.store.get_recent_messages(channel_name, limit=sandbox.channel.history_messages)
             sys_prompt = build_system_prompt(sandbox)
-            if self.agent_cfg.backend == "openai":
+            if self.agent_cfg.backend in ("openai", "openai-compat"):
                 reply = self._run_openai(
                     sandbox, sys_prompt, history, heartbeat_prompt, max_steps=6 if max_steps is None else max_steps
                 )

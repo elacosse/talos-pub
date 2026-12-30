@@ -12,10 +12,14 @@ attachments_dir = "DataLake/imgs"
 
 
 [agent]
-# Options: "openai" | "pi"
+# Options: "openai" (Responses API) | "openai-compat" (Chat Completions) | "pi" (local Pi CLI)
 backend = "openai"
 model = "gpt-4o"
-# base_url = "http://localhost:8000/v1"
+# Custom OpenAI-compatible endpoint (Ollama, llama.cpp, vLLM, LM Studio, OpenRouter, LiteLLM):
+# base_url = "http://127.0.0.1:11434/v1"
+# Optional env var holding the API key for base_url (omit for unauthenticated local servers;
+# falls back to OPENAI_API_KEY, or "local" when base_url is set).
+# api_key_env = "OPENROUTER_API_KEY"
 # Optional reasoning/thinking effort ("off" | "none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max").
 # reasoning = "medium"
 

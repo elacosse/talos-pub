@@ -498,6 +498,7 @@ class PiBackend:
                         max_steps=step_limit,
                         base_url=self.agent_cfg.base_url or "",
                         model=self.agent_cfg.model,
+                        api_key=self.agent_cfg.resolve_api_key() or "local",
                         system_prompt=attempt_sys_prompt,
                         timeout_seconds=timeout_seconds,
                         max_output_tokens=max_output_tokens,

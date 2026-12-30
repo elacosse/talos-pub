@@ -75,7 +75,7 @@ Keep Talos running for Telegram polling and scheduled work. Configuration and re
 
 **Apple Health:** Follow the [iPhone setup](ios/README.md) and run `python -m talos.health.receiver` behind Tailscale Serve for direct iOS sync. The [dashboard guide](docs/health-dashboard.md) describes its separate private-access requirements.
 
-**Backends and transcription:** Select `openai` (Responses API) or `pi` (local OpenAI-compatible server) in `[agent]` or per-channel configuration. Voice notes are transcribed via OpenAI or optional local `faster-whisper` (`backend = "local"`, installed separately). See [agent architecture](docs/agent-architecture.md).
+**Backends and transcription:** Select `openai` (Responses API), `openai-compat` (any Chat Completions server such as Ollama, `llama.cpp`, vLLM, LM Studio, OpenRouter, or LiteLLM), or `pi` (local Pi CLI) in `[agent]` or per-channel configuration. Voice notes are transcribed via OpenAI or optional local `faster-whisper` (`backend = "local"`, installed separately). See [agent architecture](docs/agent-architecture.md).
 
 ## Architecture and access
 
@@ -103,10 +103,11 @@ skills_dir = "Agents/Skills"
 attachments_dir = "DataLake/imgs"
 
 [agent]
-# Options: "openai" | "pi"
+# Options: "openai" | "openai-compat" | "pi"
 backend = "openai"
 model = "gpt-4o"
-# base_url = "http://localhost:8000/v1"
+# base_url = "http://127.0.0.1:11434/v1"
+# api_key_env = "OPENROUTER_API_KEY"
 
 [transcription]
 # Options: "openai" | "local" (faster-whisper)
@@ -142,7 +143,43 @@ Run `talos status` from the Talos working directory to see polling health and me
 
 If Granola omits a folder membership, Talos retains the existing note's folder label. After fixing the cause of a conflict, run `talos granola retry-conflict 'Granola/note.md'` to recheck it at the next poll. This command does not change the note or bypass conflict protection.
 
-The OpenAI backend uses the Responses API. For a local OpenAI-compatible endpoint (such as vLLM or `llama.cpp`), use `backend = "pi"` with `base_url = "http://127.0.0.1:8000/v1"`.
+### Using a different inference server
+
+Talos supports three `[agent]` backends:
+
+- `openai`: OpenAI Responses API (`/v1/responses`), using `OPENAI_API_KEY`.
+- `openai-compat`: Native Python Chat Completions (`/v1/chat/completions`) for any OpenAI-compatible server — no extra CLI required.
+- `pi`: External Pi CLI against an OpenAI-compatible server.
+
+When `base_url` is set without `api_key_env`, Talos uses `OPENAI_API_KEY` if present or `"local"` for unauthenticated local servers. Set `api_key_env` to read a provider-specific key from `.env`.
+
+| Server | `backend` | `base_url` | `api_key_env` |
+| --- | --- | --- | --- |
+| **Ollama** | `"openai-compat"` | `"http://127.0.0.1:11434/v1"` | *(omit)* |
+| **llama.cpp** (`llama-server`) | `"openai-compat"` | `"http://127.0.0.1:8080/v1"` | *(omit)* |
+| **vLLM** | `"openai-compat"` | `"http://127.0.0.1:8000/v1"` | *(omit or custom)* |
+| **LM Studio** | `"openai-compat"` | `"http://127.0.0.1:1234/v1"` | *(omit)* |
+| **OpenRouter** | `"openai-compat"` | `"https://openrouter.ai/api/v1"` | `"OPENROUTER_API_KEY"` |
+| **LiteLLM Proxy** | `"openai-compat"` | `"http://127.0.0.1:4000/v1"` | `"LITELLM_API_KEY"` |
+
+Example for Ollama:
+
+```toml
+[agent]
+backend = "openai-compat"
+model = "qwen2.5:14b"
+base_url = "http://127.0.0.1:11434/v1"
+```
+
+Example for OpenRouter (with `OPENROUTER_API_KEY` in `.env`):
+
+```toml
+[agent]
+backend = "openai-compat"
+model = "anthropic/claude-sonnet-4"
+base_url = "https://openrouter.ai/api/v1"
+api_key_env = "OPENROUTER_API_KEY"
+```
 
 ### Local OpenAI-compatible server (`pi` backend)
 
