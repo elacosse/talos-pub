@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Talos — Technical Overview</title>
+  <style>
+    :root {
+      --bg: #fafaf9;
+      --surface: #ffffff;
+      --surface-subtle: #f4f4f2;
+      --ink: #141413;
+      --ink-secondary: #52524e;
+      --ink-muted: #8a8a84;
+      --border: #e5e5e0;
+      --border-strong: #d0d0c8;
+      --accent: #1d4ed8;
+      --accent-soft: #eff4ff;
+      --accent-muted: #93b4f8;
+      --good: #15803d;
+      --good-soft: #f0fdf4;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow: hidden;
+    }
+
+    /* Deck container */
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 56px 76px 48px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 240ms ease, transform 240ms ease;
+      background: var(--bg);
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    /* Header */
+    .slide-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 24px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 18px;
+    }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: clamp(28px, 3.2vw, 42px);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      color: var(--ink);
+    }
+
+    .subtitle {
+      font-size: clamp(15px, 1.35vw, 19px);
+      font-weight: 400;
+      color: var(--ink-secondary);
+      margin-top: 8px;
+      line-height: 1.45;
+      max-width: 72ch;
+    }
+
+    .slide-num {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Main content area */
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 28px 0 20px;
+      min-height: 0;
+    }
+
+    /* Footer */
+    .slide-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* Grids & Cards */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    .grid-2-asym {
+      display: grid;
+      grid-template-columns: 1.05fr 1.25fr;
+      gap: 36px;
+      align-items: center;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px 26px;
+    }
+
+    .card-flat {
+      background: transparent;
+      border-top: 2px solid var(--ink);
+      padding: 18px 0 0;
+    }
+
+    .card-index {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent);
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+
+    .card h2 {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      margin-bottom: 10px;
+      color: var(--ink);
+    }
+
+    .card p, .card-flat p {
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+    }
+
+    .card-flat h2 {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      margin-bottom: 8px;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      color: var(--ink);
+    }
+
+    /* Metric strip */
+    .strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 28px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+
+    .strip-item .label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .strip-item .val {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* Architecture SVG wrapper */
+    .diagram-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 24px;
+      width: 100%;
+    }
+
+    .diagram-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .invariants {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 20px;
+    }
+
+    .invariant h3 {
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+
+    .invariant p {
+      font-size: 13px;
+      line-height: 1.48;
+      color: var(--ink-secondary);
+    }
+
+    /* Spec list */
+    .spec-list {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--border);
+    }
+
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .spec-key {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .spec-val {
+      font-weight: 500;
+      color: var(--ink);
+      text-align: right;
+    }
+
+    /* Benchmark table */
+    .bench-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .bench-table th {
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      padding: 13px 16px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .bench-table td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--ink-secondary);
+      vertical-align: middle;
+    }
+
+    .bench-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .bench-table td:first-child {
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .bench-table .highlight {
+      color: var(--ink);
+      font-weight: 600;
+      background: var(--accent-soft);
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--good-soft);
+      color: var(--good);
+      margin-left: 6px;
+    }
+
+    .bench-note {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    /* Bullet list for iOS slide */
+    .clean-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .clean-list li {
+      padding-left: 16px;
+      border-left: 2px solid var(--border-strong);
+    }
+
+    .clean-list li strong {
+      display: block;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+
+    .clean-list li span {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+    }
+
+    /* Step flow for iOS */
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .flow-step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 13px 16px;
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+
+    .flow-step.accent {
+      border-color: var(--accent-muted);
+      background: var(--accent-soft);
+    }
+
+    .flow-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      width: 24px;
+      flex-shrink: 0;
+    }
+
+    .flow-step h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .flow-step p {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      line-height: 1.4;
+    }
+
+    /* Pull quote for liquid software slide */
+    .quote-block {
+      border-left: 2px solid var(--accent);
+      padding: 4px 0 4px 16px;
+      margin-bottom: 18px;
+    }
+
+    .quote-block p {
+      font-size: 15px;
+      font-style: italic;
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
+    .quote-block span {
+      display: block;
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-style: normal;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* Progress bar & controls */
+    .progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: var(--accent);
+      transition: width 220ms ease;
+      z-index: 20;
+    }
+
+    .nav-controls {
+      position: fixed;
+      bottom: 14px;
+      right: 76px;
+      display: flex;
+      gap: 6px;
+      z-index: 20;
+    }
+
+    .nav-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 120ms ease, color 120ms ease;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    /* Print to PDF (16:9 landscape, one slide per page) */
+    @media print {
+      @page {
+        size: 13.333in 7.5in;
+        margin: 0;
+      }
+      html, body {
+        overflow: visible;
+        height: auto;
+        background: var(--bg);
+      }
+      .progress, .nav-controls {
+        display: none !important;
+      }
+      .deck {
+        position: static;
+        width: auto;
+        height: auto;
+      }
+      .slide {
+        position: relative;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        transform: none !important;
+        width: 13.333in;
+        height: 7.5in;
+        page-break-after: always;
+        break-after: page;
+        padding: 48px 64px 40px;
+      }
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+
+  <main class="deck" id="deck">
+
+    <!-- SLIDE 1: PROJECT OVERVIEW -->
+    <section class="slide active" data-slide="1">
+      <header class="slide-header">
+        <div>
+          <div class="kicker">01 · Overview</div>
+          <h1>Talos</h1>
+          <p class="subtitle">A private, self-hosted personal agent service connecting Telegram, research libraries, meeting notes, and Apple Health to an Obsidian vault.</p>
+        </div>
+        <div class="slide-num">01 / 06</div>
+      </header>
+
+      <div class="slide-body">
+        <div class="grid-3">
+          <article class="card-flat">
+            <h2>Conversational Vault Agent</h2>
+            <p>Routes Telegram forum topics or dedicated bots to isolated channels, each with its own <code>SYSTEM.md</code>, skills, and scoped vault read/write permissions. Supports voice transcription and multimodal image input.</p>
+          </article>
+          <article class="card-flat">
+            <h2>Automated Knowledge Sync</h2>
+            <p>Continuously ingests Granola meeting notes via signed webhooks/polling, syncs Zotero group libraries for multimodal PDF paper reviews, and imports Apple Health telemetry from a companion iPhone app.</p>
+          </article>
+          <article class="card-flat">
+            <h2>Local-First Sovereignty</h2>
+            <p>Runs on-premises on a local GPU server with open-weight quantized models over loopback HTTP. Conversations, tool logs, and receipts live in local SQLite alongside plain Markdown notes.</p>
+          </article>
+        </div>
+
+        <div class="strip">
+          <div class="strip-item">
+            <div class="label">Knowledge Store</div>
+            <div class="val">Obsidian Vault + SQLite</div>
+          </div>
+          <div class="strip-item">
+            <div class="label">Agent Backends</div>
+            <div class="val">OpenAI · Pi · CLI Agents</div>
+          </div>
+          <div class="strip-item">
+            <div class="label">Local Compute</div>
+            <div class="val">Local GPU · llama.cpp</div>
+          </div>
+          <div class="strip-item">
+            <div class="label">Engineering</div>
+            <div class="val">Python 3.11+ · Swift</div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>TALOS · TECHNICAL OVERVIEW</span>
+        <span>← / → TO NAVIGATE · CMD+P TO EXPORT PDF</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 2: OVERALL ARCHITECTURE -->
+    <section class="slide" data-slide="2">
+      <header class="slide-header">
+        <div>
+          <div class="kicker">02 · Architecture</div>
+          <h1>Decoupled Ingress, Scoped Tooling, Local Inference</h1>
+          <p class="subtitle">All agent backends operate through a per-turn MCP tool broker rather than direct filesystem access.</p>
+        </div>
+        <div class="slide-num">02 / 06</div>
+      </header>
+
+      <div class="slide-body">
+        <div class="diagram-box">
+          <svg viewBox="0 0 1120 300" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Talos system architecture diagram">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#8a8a84" />
+              </marker>
+              <marker id="arrow-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#1d4ed8" />
+              </marker>
+            </defs>
+
+            <!-- Column labels -->
+            <text x="20" y="20" font-family="SF Mono, monospace" font-size="11" fill="#8a8a84" letter-spacing="0.06em">INGRESS</text>
+            <text x="305" y="20" font-family="SF Mono, monospace" font-size="11" fill="#8a8a84" letter-spacing="0.06em">TALOS CORE SERVICE</text>
+            <text x="845" y="20" font-family="SF Mono, monospace" font-size="11" fill="#8a8a84" letter-spacing="0.06em">INFERENCE (LOOPBACK)</text>
+
+            <!-- Left: Ingress boxes -->
+            <rect x="20" y="38" width="210" height="58" rx="8" fill="#fafaf9" stroke="#d0d0c8" />
+            <text x="36" y="63" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="600" fill="#141413">Telegram Bots &amp; Topics</text>
+            <text x="36" y="82" font-family="SF Mono, monospace" font-size="11" fill="#52524e">Text · Voice · Photos</text>
+
+            <rect x="20" y="114" width="210" height="58" rx="8" fill="#fafaf9" stroke="#d0d0c8" />
+            <text x="36" y="139" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="600" fill="#141413">Granola &amp; Zotero</text>
+            <text x="36" y="158" font-family="SF Mono, monospace" font-size="11" fill="#52524e">Signed Webhooks · Pollers</text>
+
+            <rect x="20" y="190" width="210" height="58" rx="8" fill="#eff4ff" stroke="#93b4f8" />
+            <text x="36" y="215" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="600" fill="#141413">TalosHealth (iOS)</text>
+            <text x="36" y="234" font-family="SF Mono, monospace" font-size="11" fill="#1d4ed8">Private Tailscale HTTPS</text>
+
+            <!-- Center: Core container -->
+            <rect x="305" y="38" width="465" height="210" rx="10" fill="#ffffff" stroke="#141413" stroke-width="1.25" />
+
+            <!-- Inside Core: AgentRunner -->
+            <rect x="325" y="56" width="205" height="74" rx="7" fill="#fafaf9" stroke="#d0d0c8" />
+            <text x="340" y="80" font-family="-apple-system, sans-serif" font-size="13" font-weight="600" fill="#141413">AgentRunner &amp; Router</text>
+            <text x="340" y="99" font-family="SF Mono, monospace" font-size="10.5" fill="#52524e">Channel SYSTEM.md + Skills</text>
+            <text x="340" y="116" font-family="SF Mono, monospace" font-size="10.5" fill="#52524e">OpenAI / Pi / CLI Backends</text>
+
+            <!-- Inside Core: MCP Broker -->
+            <rect x="548" y="56" width="202" height="74" rx="7" fill="#eff4ff" stroke="#93b4f8" />
+            <text x="563" y="80" font-family="-apple-system, sans-serif" font-size="13" font-weight="600" fill="#141413">Scoped MCP Broker</text>
+            <text x="563" y="99" font-family="SF Mono, monospace" font-size="10.5" fill="#1d4ed8">Vault · Photos · pdfvision</text>
+            <text x="563" y="116" font-family="SF Mono, monospace" font-size="10.5" fill="#52524e">Step limits &amp; path guards</text>
+
+            <!-- Inside Core: State row -->
+            <rect x="325" y="152" width="205" height="76" rx="7" fill="#f4f4f2" stroke="#d0d0c8" />
+            <text x="340" y="176" font-family="-apple-system, sans-serif" font-size="13" font-weight="600" fill="#141413">Obsidian Vault</text>
+            <text x="340" y="195" font-family="SF Mono, monospace" font-size="10.5" fill="#52524e">Markdown Notes · Papers</text>
+            <text x="340" y="212" font-family="SF Mono, monospace" font-size="10.5" fill="#52524e">Attachments (DataLake)</text>
+
+            <rect x="548" y="152" width="202" height="76" rx="7" fill="#f4f4f2" stroke="#d0d0c8" />
+            <text x="563" y="176" font-family="-apple-system, sans-serif" font-size="13" font-weight="600" fill="#141413">SQLite State Store</text>
+            <text x="563" y="195" font-family="SF Mono, monospace" font-size="10.5" fill="#52524e">History · Traces · Receipts</text>
+            <text x="563" y="212" font-family="SF Mono, monospace" font-size="10.5" fill="#52524e">Health Samples · Zotero</text>
+
+            <!-- Right: Inference boxes -->
+            <rect x="845" y="38" width="255" height="106" rx="10" fill="#eff4ff" stroke="#1d4ed8" stroke-width="1.25" />
+            <text x="863" y="65" font-family="-apple-system, sans-serif" font-size="14" font-weight="600" fill="#141413">Local GPU Server</text>
+            <text x="863" y="86" font-family="SF Mono, monospace" font-size="11" fill="#1d4ed8">127.0.0.1:8000/v1</text>
+            <text x="863" y="107" font-family="SF Mono, monospace" font-size="11" fill="#52524e">llama.cpp (active) / vLLM</text>
+            <text x="863" y="125" font-family="SF Mono, monospace" font-size="11" fill="#52524e">Qwen3.8-27B-pi Q6_K + MTP</text>
+
+            <rect x="845" y="168" width="255" height="80" rx="8" fill="#fafaf9" stroke="#d0d0c8" stroke-dasharray="4 4" />
+            <text x="863" y="195" font-family="-apple-system, sans-serif" font-size="13" font-weight="600" fill="#52524e">Optional Frontier Fallback</text>
+            <text x="863" y="215" font-family="SF Mono, monospace" font-size="11" fill="#8a8a84">Per-channel override</text>
+            <text x="863" y="232" font-family="SF Mono, monospace" font-size="11" fill="#8a8a84">e.g. deep paper analysis</text>
+
+            <!-- Arrows -->
+            <line x1="230" y1="67" x2="303" y2="85" stroke="#8a8a84" stroke-width="1.5" marker-end="url(#arrow)" />
+            <line x1="230" y1="143" x2="303" y2="143" stroke="#8a8a84" stroke-width="1.5" marker-end="url(#arrow)" />
+            <line x1="230" y1="219" x2="303" y2="195" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#arrow-accent)" />
+
+            <line x1="530" y1="93" x2="546" y2="93" stroke="#8a8a84" stroke-width="1.5" marker-end="url(#arrow)" />
+            <line x1="649" y1="130" x2="649" y2="150" stroke="#8a8a84" stroke-width="1.5" marker-end="url(#arrow)" />
+            <line x1="427" y1="130" x2="427" y2="150" stroke="#8a8a84" stroke-width="1.5" marker-end="url(#arrow)" />
+
+            <line x1="770" y1="91" x2="843" y2="91" stroke="#1d4ed8" stroke-width="1.75" marker-end="url(#arrow-accent)" />
+            <line x1="770" y1="208" x2="843" y2="208" stroke="#8a8a84" stroke-width="1.25" stroke-dasharray="4 4" marker-end="url(#arrow)" />
+          </svg>
+        </div>
+
+        <div class="invariants">
+          <div class="invariant">
+            <h3>Scoped Tool Access</h3>
+            <p>Each channel enforces folder exclusions, protected config paths, and step limits. Photos and PDFs are re-verified on every tool call.</p>
+          </div>
+          <div class="invariant">
+            <h3>Idempotent Pipelines</h3>
+            <p>Write receipts guard paper publication, conflict checks protect edited meeting notes, and health imports are transactional.</p>
+          </div>
+          <div class="invariant">
+            <h3>Swappable Inference</h3>
+            <p>Both <code>llama.cpp</code> and <code>vLLM</code> bind to <code>127.0.0.1:8000/v1</code>; switching backends or models requires zero Talos code changes.</p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>TALOS · ARCHITECTURE</span>
+        <span>02 / 06</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 3: iOS APP -->
+    <section class="slide" data-slide="3">
+      <header class="slide-header">
+        <div>
+          <div class="kicker">03 · Companion iOS App</div>
+          <h1>TalosHealth for iPhone</h1>
+          <p class="subtitle">Native Swift HealthKit exporter delivering verifiable, incremental health telemetry directly to your local server.</p>
+        </div>
+        <div class="slide-num">03 / 06</div>
+      </header>
+
+      <div class="slide-body">
+        <div class="grid-2-asym">
+          <div class="flow-steps">
+            <div class="flow-step">
+              <div class="flow-tag">01</div>
+              <div>
+                <h3>HealthKit Read &amp; Normalization</h3>
+                <p>Steps, distance, SpO₂, sleep, heart rate, resting HR, HRV (SDNN), workouts with metadata, and iOS 18+ State of Mind.</p>
+              </div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-tag">02</div>
+              <div>
+                <h3>Immutable JSON Batching</h3>
+                <p>Chunked into compact 1–60 MiB batches carrying <code>batch_id</code>, <code>stream_id</code>, <code>sequence</code>, and <code>previous_batch_id</code>.</p>
+              </div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-tag">03</div>
+              <div>
+                <h3>Protected Local Outbox</h3>
+                <p>Persists pending batches on-device until acknowledged; pairing bearer token stored in device-only iOS Keychain.</p>
+              </div>
+            </div>
+            <div class="flow-step accent">
+              <div class="flow-tag">04</div>
+              <div>
+                <h3>Tailscale HTTPS → Transactional Receiver</h3>
+                <p>Tailnet-only TLS proxy to loopback receiver; echoes <code>batch_id</code> + SHA-256 hash before phone purges outbox.</p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <ul class="clean-list">
+              <li>
+                <strong>Zero-Loss Delivery Guarantee</strong>
+                <span>Queued batches stay in the protected outbox on network or server errors. Duplicate deliveries are idempotent; missing predecessors pause cleanly for review.</span>
+              </li>
+              <li>
+                <strong>Explicit Deletion Semantics</strong>
+                <span>Per-type checkpoints record explicit HealthKit deletions in <code>deleted_ids</code>—empty exports are never misinterpreted as deleted history.</span>
+              </li>
+              <li>
+                <strong>Dual Transport Support</strong>
+                <span>Direct private HTTPS push to the local receiver, or file-based drop into an Obsidian Sync folder for offline workflows.</span>
+              </li>
+              <li>
+                <strong>Strict Privacy Boundary</strong>
+                <span>No public internet exposure (Tailscale Serve, never Funnel), bearer auth verified before reading request bodies, and zero health payloads in logs.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>TALOS · IOS HEALTHKIT PIPELINE</span>
+        <span>03 / 06</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 4: MODEL SPECIFICS -->
+    <section class="slide" data-slide="4">
+      <header class="slide-header">
+        <div>
+          <div class="kicker">04 · Model &amp; Serving Specifics</div>
+          <h1>Qwen3.8-27B Multimodal on Local GPU</h1>
+          <p class="subtitle">Migrating from BF16 vLLM to Q6_K <code>llama.cpp</code> with Multi-Token Prediction (MTP) unlocked interactive local agent turns.</p>
+        </div>
+        <div class="slide-num">04 / 06</div>
+      </header>
+
+      <div class="slide-body">
+        <div class="grid-2-asym">
+          <div class="spec-list">
+            <div class="spec-row">
+              <span class="spec-key">Hardware</span>
+              <span class="spec-val">Local GPU (121 GiB unified)</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key">Runtime</span>
+              <span class="spec-val"><code>llama-server</code> (systemd, <code>127.0.0.1:8000</code>)</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key">Weights</span>
+              <span class="spec-val"><code>Qwen3.8-27B-pi-Q6_K.gguf</code> (22.4 GB)</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key">Vision Projector</span>
+              <span class="spec-val"><code>mmproj-Qwen3.8-27B-pi-F16.gguf</code></span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key">Context Window</span>
+              <span class="spec-val">65,536 tokens · 1 slot (<code>--parallel 1</code>)</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key">Decoding</span>
+              <span class="spec-val"><code>--spec-type draft-mtp</code> · thinking off</span>
+            </div>
+          </div>
+
+          <div>
+            <table class="bench-table">
+              <thead>
+                <tr>
+                  <th>Metric (Local GPU)</th>
+                  <th>BF16 vLLM</th>
+                  <th>Q6_K llama.cpp</th>
+                  <th>Q6_K + MTP (Live)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Short-text decode</td>
+                  <td>4.39 tok/s</td>
+                  <td>9.78 tok/s</td>
+                  <td class="highlight">22.22 tok/s <span class="badge">5.1×</span></td>
+                </tr>
+                <tr>
+                  <td>Image-prompt decode</td>
+                  <td>4.46 tok/s</td>
+                  <td>10.18 tok/s</td>
+                  <td class="highlight">23.96 tok/s <span class="badge">5.4×</span></td>
+                </tr>
+                <tr>
+                  <td>Startup to healthy</td>
+                  <td>738 s</td>
+                  <td>21 s cold</td>
+                  <td class="highlight">5 s warm</td>
+                </tr>
+                <tr>
+                  <td>Unified memory used</td>
+                  <td>119 GiB</td>
+                  <td>30 GiB</td>
+                  <td class="highlight">31 GiB <span class="badge">-74%</span></td>
+                </tr>
+                <tr>
+                  <td>3-page PDF workflow</td>
+                  <td>Timeout (600 s)</td>
+                  <td>281 s (1 err)</td>
+                  <td class="highlight">88 s (0 err)</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="bench-note">Controlled single-run measurements on identical local GPU hardware with synthetic fixtures. MTP achieved 62.4% aggregate draft-token acceptance (1,035 / 1,659) across the 5-turn paper review workflow, freeing ~89 GiB of unified memory.</p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>TALOS · MODEL &amp; BENCHMARKS</span>
+        <span>04 / 06</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 5: IMPROVEMENTS CHANNEL -->
+    <section class="slide" data-slide="5">
+      <header class="slide-header">
+        <div>
+          <div class="kicker">05 · Liquid Software</div>
+          <h1>The Improvements Channel</h1>
+          <p class="subtitle">Lowering the activation energy to sand rough edges or add features—without surrendering auditability or security.</p>
+        </div>
+        <div class="slide-num">05 / 06</div>
+      </header>
+
+      <div class="slide-body">
+        <div class="grid-2-asym">
+          <div>
+            <div class="quote-block">
+              <p>“Why can’t I just tell the software how I want it to be different?”</p>
+              <span>End-user modifiable software · Lisp / Smalltalk / HyperCard lineage</span>
+            </div>
+
+            <div class="flow-steps">
+              <div class="flow-step">
+                <div class="flow-tag">01</div>
+                <div>
+                  <h3>Freeform Telegram Feedback</h3>
+                  <p>Send a bug report, friction point, or feature idea directly to the dedicated <code>improvements</code> topic.</p>
+                </div>
+              </div>
+              <div class="flow-step">
+                <div class="flow-tag">02</div>
+                <div>
+                  <h3>Cross-Channel Trace Correlation</h3>
+                  <p>Agent inspects recent SQLite execution traces, model calls, tool logs, and channel context to diagnose root causes.</p>
+                </div>
+              </div>
+              <div class="flow-step accent">
+                <div class="flow-tag">03</div>
+                <div>
+                  <h3>Self-Contained Handoff Bundle</h3>
+                  <p>Writes a timestamped Markdown spec to <code>Improvements/</code> with redacted timelines for Claude Code, <code>agy</code>, or Codex.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <ul class="clean-list">
+              <li>
+                <strong>Structured Loop Instead of Blind “Yolo” Edits</strong>
+                <span>Separates <em>intent + runtime evidence</em> (captured automatically in the vault) from <em>code changes</em> (implemented under git, tests, and CI).</span>
+              </li>
+              <li>
+                <strong>Strictly Channel-Gated Diagnostic Tools</strong>
+                <span>Only <code>improvements</code> can invoke <code>list_recent_traces</code>, <code>get_trace_detail</code>, <code>get_channel_messages</code>, and <code>save_improvement_bundle</code>.</span>
+              </li>
+              <li>
+                <strong>No Self-Escalation</strong>
+                <span>Bundles write through <code>VaultSandbox</code> to <code>Improvements/</code> only; <code>Agents/Channels/</code> and prompt configs remain non-writable.</span>
+              </li>
+              <li>
+                <strong>Secret &amp; Health Redaction</strong>
+                <span>All trace payloads pass through <code>redact_secrets</code> with bounded serialization; sensitive health channels withhold raw message history.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>TALOS · IMPROVEMENTS CHANNEL</span>
+        <span>05 / 06</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 6: WHAT IT ACCOMPLISHES -->
+    <section class="slide" data-slide="6">
+      <header class="slide-header">
+        <div>
+          <div class="kicker">06 · Outcomes</div>
+          <h1>What Talos Accomplishes</h1>
+          <p class="subtitle">An end-to-end, auditable personal AI stack—fast enough for real multimodal workflows, private enough for health and notes.</p>
+        </div>
+        <div class="slide-num">06 / 06</div>
+      </header>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-index">01 · RESEARCH</div>
+            <h2>End-to-End Multimodal Paper Reviews</h2>
+            <p>Syncs Zotero libraries, renders PDF pages via <code>pdfvision</code>, reads charts and tables locally in ~88 s, and publishes structured Obsidian notes backed by SQLite write receipts.</p>
+          </article>
+          <article class="card">
+            <div class="card-index">02 · HEALTH</div>
+            <h2>Grounded Longitudinal Health Context</h2>
+            <p>Streams Apple Health &amp; State of Mind telemetry privately from iPhone to local SQLite, powering a dedicated health agent channel and private analytics dashboard.</p>
+          </article>
+          <article class="card">
+            <div class="card-index">03 · LIQUID SOFTWARE</div>
+            <h2>Self-Evolving Personal Tooling</h2>
+            <p>Turns rough edges into trace-backed Markdown handoff bundles via the <code>improvements</code> channel, bridging personal “liquid software” with tested, auditable code.</p>
+          </article>
+          <article class="card">
+            <div class="card-index">04 · OPERATIONS</div>
+            <h2>Human-Configurable Local Compute</h2>
+            <p>A single <code>model.env</code> and shared <code>:8000</code> loopback interface let operators swap models or toggle between <code>llama.cpp</code> and <code>vLLM</code> with clean rollback in seconds.</p>
+          </article>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>TALOS · 100% BRANCH-COVERED TEST SUITE · SELF-HOSTED LOCALLY</span>
+        <span>06 / 06</span>
+      </footer>
+    </section>
+
+  </main>
+
+  <nav class="nav-controls" aria-label="Slide navigation">
+    <button class="nav-btn" id="prevBtn" aria-label="Previous slide">←</button>
+    <button class="nav-btn" id="nextBtn" aria-label="Next slide">→</button>
+  </nav>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const progress = document.getElementById('progress');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      let current = 0;
+
+      function goTo(index) {
+        current = Math.max(0, Math.min(slides.length - 1, index));
+        slides.forEach((s, i) => s.classList.toggle('active', i === current));
+        progress.style.width = ((current + 1) / slides.length) * 100 + '%';
+        prevBtn.disabled = current === 0;
+        nextBtn.disabled = current === slides.length - 1;
+        history.replaceState(null, '', '#slide-' + (current + 1));
+      }
+
+      const hashMatch = window.location.hash.match(/^#slide-(\d+)$/);
+      if (hashMatch) {
+        goTo(parseInt(hashMatch[1], 10) - 1);
+      } else {
+        goTo(0);
+      }
+
+      prevBtn.addEventListener('click', () => goTo(current - 1));
+      nextBtn.addEventListener('click', () => goTo(current + 1));
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+          e.preventDefault();
+          goTo(current + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          goTo(current - 1);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          goTo(0);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          goTo(slides.length - 1);
+        }
+      });
+
+      let touchStartX = null;
+      document.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+      document.addEventListener('touchend', (e) => {
+        if (touchStartX === null) return;
+        const dx = e.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(dx) > 40) goTo(current + (dx < 0 ? 1 : -1));
+        touchStartX = null;
+      }, { passive: true });
+    })();
+  </script>
+</body>
+</html>

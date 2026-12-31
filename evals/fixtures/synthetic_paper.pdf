@@ -1,0 +1,109 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+3 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R] /Count 3 >>
+endobj
+4 0 obj
+<< /Length 1818 >>
+stream
+BT /F2 16 Tf 54 740 Td (Adaptive Cache Partitioning for Single-Node Vision-Language Inference) Tj ET
+BT /F1 11 Tf 54 718 Td (A. Rivera, B. Chen  |  Synthetic Systems Lab  |  Technical Report SSL-2026-04) Tj ET
+BT /F2 12 Tf 54 686 Td (Abstract) Tj ET
+BT /F1 10 Tf 54 668 Td (Unified-memory workstations allow large multimodal models to run locally, but static) Tj ET
+BT /F1 10 Tf 54 654 Td (KV-cache allocations often starve image prefill or waste capacity during single-slot) Tj ET
+BT /F1 10 Tf 54 640 Td (agentic turns. We evaluate Dynamic Slot-Aware Partitioning \(DSAP\) at a 64K-token) Tj ET
+BT /F1 10 Tf 54 626 Td (context budget. On a synthetic multi-page document benchmark, DSAP reduces p95) Tj ET
+BT /F1 10 Tf 54 612 Td (turn latency from 41.2 seconds to 18.7 seconds while keeping factual accuracy at 91.1%.) Tj ET
+BT /F2 12 Tf 54 578 Td (1. Introduction and Central Question) Tj ET
+BT /F1 10 Tf 54 560 Td (Interactive research assistants combine PDF page rendering, tool calls, and long-form) Tj ET
+BT /F1 10 Tf 54 546 Td (note synthesis. Our central question is whether dynamic partitioning of the KV cache) Tj ET
+BT /F1 10 Tf 54 532 Td (and vision encoder workspace can cut tail latency without degrading visual fidelity.) Tj ET
+BT /F1 10 Tf 54 510 Td (Prior work optimizes batch throughput for datacenter GPUs. As we argue in Section 2:) Tj ET
+BT /F2 10 Tf 54 490 Td ("Throughput without bounded tail latency is an accounting illusion on shared-memory) Tj ET
+BT /F2 10 Tf 54 476 Td (accelerators.") Tj ET
+BT /F1 10 Tf 54 452 Td (We release all synthetic test prompts and focus on single-slot interactive workloads) Tj ET
+BT /F1 10 Tf 54 438 Td (where a single timed-out turn can leave partial vault writes behind.) Tj ET
+BT /F1 9 Tf 54 48 Td (Page 1 of 3  |  Synthetic Fixture for Talos Evaluation) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 1324 >>
+stream
+BT /F2 12 Tf 54 740 Td (2. Method: Dynamic Slot-Aware Partitioning \(DSAP\)) Tj ET
+BT /F1 10 Tf 54 720 Td (DSAP monitors active slot occupancy and reserves a bounded vision-encoder scratchpad) Tj ET
+BT /F1 10 Tf 54 706 Td (only during multimodal prefill. Once image tokens are projected, scratchpad memory) Tj ET
+BT /F1 10 Tf 54 692 Td (returns to the decode KV pool. No model weights are altered.) Tj ET
+BT /F2 11 Tf 54 650 Td (Figure 1: Single-Slot p95 Turn Latency \(seconds, lower is better\)) Tj ET
+BT /F1 10 Tf 54 430 Td (Fixed-64K \(red bar\): 41.2 s  |  Adaptive-64K / DSAP \(blue bar\): 18.7 s) Tj ET
+BT /F1 10 Tf 54 396 Td (In Figure 1, the taller red bar on the left represents Fixed-64K static allocation at) Tj ET
+BT /F1 10 Tf 54 382 Td (41.2 seconds, while the shorter blue bar on the right represents Adaptive-64K \(DSAP\)) Tj ET
+BT /F1 10 Tf 54 368 Td (at 18.7 seconds \(a 54.6% reduction in p95 turn latency\).) Tj ET
+BT /F1 9 Tf 54 48 Td (Page 2 of 3  |  Synthetic Fixture for Talos Evaluation) Tj ET
+q
+0.2 0.2 0.2 RG 1.5 w
+90 470 m 480 470 l S
+90 470 m 90 620 l S
+0.85 0.15 0.15 rg 140 470 90 135 re f
+0.15 0.35 0.85 rg 300 470 90 61 re f
+Q
+BT /F2 10 Tf 145 612 Td (41.2 s) Tj ET
+BT /F2 10 Tf 305 538 Td (18.7 s) Tj ET
+BT /F1 10 Tf 145 454 Td (Fixed-64K) Tj ET
+BT /F1 10 Tf 295 454 Td (Adaptive-64K) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Length 1424 >>
+stream
+BT /F2 12 Tf 54 740 Td (3. Evaluation Summary \(Table 1\)) Tj ET
+BT /F1 10 Tf 54 718 Td (Configuration          | Context | p95 Latency | Factual Accuracy | Peak RSS) Tj ET
+BT /F1 10 Tf 54 704 Td (Fixed-64K \(Baseline\)   | 65,536  | 41.2 s      | 91.4%            | 38.4 GiB) Tj ET
+BT /F1 10 Tf 54 690 Td (Adaptive-64K \(DSAP\)    | 65,536  | 18.7 s      | 91.1%            | 35.1 GiB) Tj ET
+BT /F1 10 Tf 54 676 Td (Fixed-128K \(Unbounded\) | 131,072 | 58.9 s      | 91.5%            | 54.2 GiB) Tj ET
+BT /F2 12 Tf 54 636 Td (4. Limitations) Tj ET
+BT /F1 10 Tf 54 618 Td (1. All experiments ran at concurrency = 1 \(single slot\); multi-slot contention is untested.) Tj ET
+BT /F1 10 Tf 54 604 Td (2. Accuracy dropped by 3.8 points when combined with aggressive 4-bit quantization on) Tj ET
+BT /F1 10 Tf 54 590 Td (   dense multi-image figure pages.) Tj ET
+BT /F1 10 Tf 54 576 Td (3. DSAP does not prevent timeouts when prompts exceed the 64K context window.) Tj ET
+BT /F2 12 Tf 54 536 Td (5. Conclusion) Tj ET
+BT /F1 10 Tf 54 518 Td (Dynamic slot-aware cache partitioning improves interactive tail latency on unified-memory) Tj ET
+BT /F1 10 Tf 54 504 Td (nodes without changing model weights, provided operators enforce explicit context limits) Tj ET
+BT /F1 10 Tf 54 490 Td (and verify tool write receipts after any interrupted run.) Tj ET
+BT /F1 9 Tf 54 48 Td (Page 3 of 3  |  Synthetic Fixture for Talos Evaluation) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 8 0 R >>
+endobj
+10 0 obj
+<< /Type /Catalog /Pages 3 0 R >>
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000009 00000 n 
+0000000079 00000 n 
+0000000154 00000 n 
+0000000223 00000 n 
+0000002093 00000 n 
+0000002229 00000 n 
+0000003605 00000 n 
+0000003741 00000 n 
+0000005217 00000 n 
+0000005353 00000 n 
+trailer
+<< /Size 11 /Root 10 0 R >>
+startxref
+5403
+%%EOF

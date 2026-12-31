@@ -1,0 +1,68 @@
+# Optional IANA timezone for the Talos service; omit to use the system timezone.
+# timezone = "UTC"
+
+[storage]
+db_path = "talos.db"
+
+[vault]
+path = "/absolute/path/to/your/vault"
+channels_dir = "Agents/Channels"
+skills_dir = "Agents/Skills"
+attachments_dir = "DataLake/imgs"
+
+
+[agent]
+# Options: "openai" (Responses API) | "openai-compat" (Chat Completions) | "pi" (local Pi CLI)
+backend = "openai"
+model = "gpt-4o"
+# Custom OpenAI-compatible endpoint (Ollama, llama.cpp, vLLM, LM Studio, OpenRouter, LiteLLM):
+# base_url = "http://127.0.0.1:11434/v1"
+# Optional env var holding the API key for base_url (omit for unauthenticated local servers;
+# falls back to OPENAI_API_KEY, or "local" when base_url is set).
+# api_key_env = "OPENROUTER_API_KEY"
+# Optional reasoning/thinking effort ("off" | "none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max").
+# reasoning = "medium"
+
+[transcription]
+# Options: "openai" | "local" (faster-whisper on local machine)
+backend = "openai"
+model = "gpt-4o-mini-transcribe"
+device = "auto"
+
+[telegram]
+allowed_user_id = 123456789
+chat_id = -1001234567890
+
+[granola]
+# Polling interval in minutes; 0 disables polling.
+poll_interval_minutes = 5
+allowed_folder_ids = []
+save_folder = "Granola"
+
+[zotero]
+# Polling interval in minutes; 0 disables polling.
+poll_interval_minutes = 360
+
+[logging]
+# Days to retain traces, events, model_calls, tool_logs, and Pi session files (<= 0 disables auto-pruning).
+trace_retention_days = 30
+# Optional directory for persistent Pi JSONL session files (compatible with `pi --export`).
+# pi_session_dir = "pi-sessions"
+# Set true to also store OpenAI Responses API logs on OpenAI's dashboard.
+openai_store = false
+
+[google_mcp]
+# Enable brokered Google Workspace MCP access (channels must also list services in channel.yaml `google_mcp`).
+enabled = false
+# Directory outside the vault storing client_secret.json and token.json (chmod 600).
+credentials_dir = "/data/google-workspace-mcp"
+# Globally enabled Google Workspace services: calendar, gmail, drive, docs, sheets, slides, tasks, chat, workspace.
+services = ["calendar"]
+# Set true to block all mutating Google Workspace MCP tools globally before contacting Google.
+readonly = false
+approval_ttl_minutes = 15
+timeout_seconds = 30
+
+# Optional per-service overrides (e.g., restrict gmail to read-only while calendar allows writes):
+# [google_mcp.service_overrides.gmail]
+# readonly = true

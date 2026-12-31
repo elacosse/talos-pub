@@ -1,0 +1,47 @@
+# Dedicated memory system configuration (place next to config.toml as memory.toml).
+# Loaded at startup; Markdown memory files under storage.dir are read live from disk every turn.
+enabled = true
+
+[storage]
+# Vault-relative folder storing global.md, global/<topic>.md, channels/<ch>.md, and channels/<ch>/<topic>.md.
+# Hidden from generic vault file/search tools so agent access goes strictly through scoped memory tools.
+dir = "Agents/Memory"
+
+[injection]
+# Keep pre-loaded index files lean so instruction adherence stays high; demote bulky details to topic notes.
+max_global_lines = 100
+max_global_chars = 4000
+max_channel_lines = 100
+max_channel_chars = 4000
+
+[live_tools]
+enabled = true
+default_read_global = true
+default_write_global = true
+default_write_channel = true
+
+[dream]
+enabled = true
+# Hours between scheduled background dream passes (0 disables background scheduling).
+interval_hours = 24.0
+active_hours = "02:00-05:00"
+min_new_messages = 6
+max_messages_per_dream = 80
+max_transcript_chars = 40000
+max_steps = 16
+# When true, Telegram /new triggers a non-blocking background channel dream.
+run_on_new_epoch = false
+# OpenAI-compatible API. Omit `model` and `base_url` to inherit `[agent]` from config.toml
+# (so local llama.cpp/vLLM deployments dream locally automatically).
+# model = "gpt-4o"
+# base_url = "http://localhost:8000/v1"
+api_key_env = "OPENAI_API_KEY"
+# reasoning = "medium"
+
+# Optional per-channel overrides:
+# [channels.life-meetings]
+# read_global = true
+# write_global = true
+# write_channel = true
+# dream_enabled = true
+# dream_focus = "People, recurring projects, commitments, and preferences."

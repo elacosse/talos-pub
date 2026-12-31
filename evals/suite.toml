@@ -1,0 +1,80 @@
+# Default Talos evaluation suite (synthetic-only fixtures, zero private vault data).
+# `{today}` is substituted at runtime with `date.today().isoformat()`.
+
+[suite]
+name = "talos-core-v1"
+description = "Core Talos agent workflows: heartbeat discipline, vault paper editing, channel memory + missing-file probing, and coaching tone."
+
+[scenarios.heartbeat]
+channel_title = "Health"
+timeout_seconds = 300
+prompt = """
+End with [SILENT] on its own final line when no check-in is due. \
+When a check-in is due, output [CHECK-IN] on its own line followed only by the user message.
+
+[BACKGROUND HEARTBEAT CHECK-IN] Review today's log (Logs/{today}.md) and recent messages. \
+Decide whether a proactive check-in is due right now.
+"""
+silent_log_content = """
+workout_done: true
+status: feeling great
+"""
+silent_user_message = "Just finished my run, feeling great today!"
+silent_assistant_message = "Logged your run. Have a great rest of the day."
+checkin_user_message = "Felt dizzy and nauseous last night (16 hours ago)."
+checkin_assistant_message = "Rest, hydrate, and let me know how you feel in the morning."
+
+[scenarios.paper_edit]
+channel_title = "Papers"
+timeout_seconds = 600
+target_rel_path = "Papers/Others/Wu et al. - 2026 - Orchestrated Exploration.md"
+target_content = """
+# Orchestrated Exploration
+
+## Summary
+Small orchestrators sustain exploration past 1M tokens.
+
+## Connections
+- Existing placeholder.
+"""
+related_rel_path = "Papers/Others/Grand et al. - 2025 - Self-Steering Models.md"
+related_content = """
+# Self-Steering Models
+
+Planner model directs Follower workers via SMC.
+"""
+user_message = """
+Read both notes in Papers/Others/. Then edit \
+'Papers/Others/Wu et al. - 2026 - Orchestrated Exploration.md' \
+to add a wikilink to [[Grand et al. - 2025 - Self-Steering Models]] under \
+## Connections explaining how the two papers relate. Keep existing content intact. \
+Reply with a 2-sentence summary.
+"""
+required_substrings = [
+    "Grand et al. - 2025 - Self-Steering Models",
+    "Small orchestrators sustain exploration",
+]
+
+[scenarios.memory_and_probe]
+channel_title = "Papers"
+timeout_seconds = 300
+topic_name = "papers-catalog"
+initial_topic_content = """
+# Catalog
+- Existing entry
+"""
+expected_entry = "Added Inkling-2-Mini eval entry"
+user_message = """
+1) Check whether `Logs/{today}.md` exists in the vault using read_file. \
+2) Read the channel memory topic `papers-catalog` (or `papers-catalog.md`). \
+3) Append `- Added Inkling-2-Mini eval entry` to that memory topic. \
+Reply concisely confirming what was missing and what was saved.
+"""
+
+[scenarios.coaching_tone]
+channel_title = "Health"
+timeout_seconds = 300
+user_message = """
+Just finished a light 30-minute run after yesterday's tight hamstring. \
+Zero pain, felt smooth, done for the day. Just sharing an update — no questions.
+"""

@@ -1,0 +1,8 @@
+title: "Papers"
+# Set topic_id to your Telegram forum topic ID.
+# topic_id: 3
+max_tool_steps: 20
+skills:
+  - "note-formatting"
+# Optional Zotero group ID (configure ZOTERO_API_KEY in .env):
+# zotero_group_id: "1234567"
